@@ -1,0 +1,1 @@
+import jwt from 'jsonwebtoken'; export default function protect(req,res,next){try{const h=req.headers.authorization||'';const token=h.startsWith('Bearer ')?h.slice(7):'';if(!token)return res.status(401).json({message:'Authentication required'});req.user=jwt.verify(token,process.env.JWT_SECRET);next()}catch{return res.status(401).json({message:'Invalid or expired token'})}}

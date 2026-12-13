@@ -1,0 +1,1 @@
+import {Router} from 'express';import protect from '../middleware/protect.js';const r=Router();r.use(protect);r.get('/',(_,res)=>res.json([]));export default r;

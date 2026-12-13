@@ -1,0 +1,10 @@
+import dns from "node:dns";
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
+import 'dotenv/config';
+import express from 'express'; import cors from 'cors'; import mongoose from 'mongoose';
+import auth from './routes/auth.js'; import tasks from './routes/tasks.js'; import boards from './routes/boards.js';
+const app=express(); app.use(cors({origin:process.env.CLIENT_URL||'http://localhost:5173'})); app.use(express.json());
+app.use('/uploads',express.static('uploads')); app.get('/api/health',(_,r)=>r.json({status:'ok'}));
+app.use('/api/auth',auth); app.use('/api/tasks',tasks); app.use('/api/boards',boards);
+app.use((e,req,res,next)=>{console.error(e);res.status(e.status||500).json({message:e.message||'Server error'});});
+const port=process.env.PORT||5000; mongoose.connect(process.env.MONGO_URI).then(()=>app.listen(port,()=>console.log(`API running at http://localhost:${port}`))).catch(e=>{console.error('MongoDB connection failed:',e.message);process.exit(1)});
